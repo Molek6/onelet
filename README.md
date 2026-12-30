@@ -1,6 +1,6 @@
 # OneLet
 
-**One flat, one rent.** Some agents take rent from several people for the same flat. OneLet names each flat by its electricity meter, holds the rent until the tenant has the keys, and refuses a second payment for the same days.
+**One flat, one rent.** Some agents take rent from several people for the same flat. OneLet names each flat by its electricity meter (or its spot on the map if it has none), holds the rent until the tenant has the keys, and refuses a second payment for the same days.
 
 ![Two tenants pay for one flat at the same moment. One payment is accepted and the other is refused.](docs/rent-it-twice.png)
 
@@ -35,10 +35,22 @@ Every one of those receipts can be genuine. What each tenant lacks is a view of 
 
 ## How it works
 
-1. **List.** A landlord or agent lists a flat with its meter number, days and rent. Several agents may list the same flat.
-2. **Pay.** The tenant reads the meter at the viewing and types it in. If it isn't the meter on the listing, or the flat is taken on any of those days, nothing is paid. Otherwise the contract holds the rent and marks the days as taken.
+1. **List.** A landlord or agent lists a flat with its [name](#how-a-home-is-named), days and rent. Several agents may list the same flat.
+2. **Pay.** The tenant enters what they see at the viewing, such as the number on the meter. If it isn't the home on the listing, or the flat is taken on any of those days, nothing is paid. Otherwise the contract holds the rent and marks the days as taken.
 3. **Get the keys.** At the door, the tenant confirms on their phone, the landlord sees the money arrive, and the keys change hands.
 4. **Or get the money back.** If the tenant hasn't confirmed by three days after the first day, the rent can be returned to them. The landlord can also return it at any time before that.
+
+### How a home is named
+
+The first of these that is true is the one to use:
+
+| The home | Its name | Protection |
+| --- | --- | --- |
+| Has its own prepaid meter | The meter number | Strongest: the number is on the meter |
+| Shares a prepaid meter with other rooms | The meter number and the room number | A second payment for that room is refused |
+| Has no prepaid meter | Its spot on the map (a [Plus Code](https://maps.google.com/pluscodes/)) and the room number | A second payment for that room at that spot is refused |
+
+Room numbers and map codes can vary, so someone could list room 3 again as room 13. Before a tenant pays, OneLet looks up the other rooms in the house, and in the squares around a map code, and shows the ones already taken. That is a warning, not a refusal: the tenant has to notice that one of them is the same room. If both tenants pay at the same moment under different room numbers, there is nothing to show yet.
 
 Prepaid meters that follow the STS standard have a number that is [unique worldwide and ends in a check digit](https://www.sts.org.za/wiki/what-is-a-meter-number/). OneLet uses the check digit to catch typing mistakes before any money moves.
 
@@ -58,8 +70,9 @@ The refused transaction shows `"successful": false`. Both payments were signed w
 - **It does not prove ownership.** Anyone can list any meter number.
 - **It only sees rent paid through it.** Cash and bank transfers are invisible to it.
 - **Someone could block a flat** by listing it and paying themselves. Limits on how far ahead (180 days) and how long (two years) a listing can run reduce this, but don't stop it.
-- **It needs a prepaid meter that serves one flat.** Shared and unmetered flats are not covered.
-- **Meter numbers are not secret.** The ledger stores a fingerprint of the number, but there are few enough numbers that someone could work it out.
+- **It is less sure about homes without their own meter.** The contract refuses the same name twice, but a home listed under a second room number or map code only gets a warning.
+- **It covers 20 rooms** on one shared meter or at one spot.
+- **Homes are not secret.** The ledger stores a fingerprint of the meter number or map code, but there are few enough of them that someone could work it out.
 - **It relies on the handover at the door.** A tenant who takes the keys without confirming could later get a refund, so landlords should wait for the payment before letting go of the keys.
 
 ## Not finished
@@ -73,7 +86,7 @@ The refused transaction shows `"successful": false`. Both payments were signed w
 | Path | Contents |
 | --- | --- |
 | `contracts/onelet` | The Soroban contract and its tests |
-| `src` | The JavaScript client, meter checks and the demo's steps |
+| `src` | The JavaScript client, the ways to name a home, and the demo's steps |
 | `scripts` | The `demo` and `deploy` commands |
 | `web` | The web page |
 

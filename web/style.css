@@ -279,7 +279,8 @@ label {
   font-weight: 600;
 }
 
-input {
+input,
+select {
   width: 100%;
   min-width: 0;
   padding: 0.6rem 0.7rem;
@@ -289,6 +290,42 @@ input {
   color: var(--ink);
   font: inherit;
   font-variant-numeric: tabular-nums;
+}
+
+.home,
+.place,
+.notice {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.place {
+  gap: 0.4rem;
+  justify-items: start;
+}
+
+.place label {
+  width: 100%;
+}
+
+.home [hidden],
+.notice:empty,
+.place .bad:empty {
+  display: none;
+}
+
+.hint {
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+
+.place .bad {
+  color: var(--refused);
+}
+
+.answer ul {
+  margin: 0;
+  padding-left: 1.25rem;
 }
 
 .pair {

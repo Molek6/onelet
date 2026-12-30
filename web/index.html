@@ -22,7 +22,7 @@
         <h1>One flat. One&nbsp;rent.</h1>
         <p class="lead">
           Some agents take rent from several people for the same flat. OneLet names each flat by its
-          electricity meter, and refuses the second payment.
+          electricity meter, and refuses the second payment. Homes without their own meter work too.
         </p>
 
         <div class="stage" id="stage" data-step="idle">
@@ -49,7 +49,7 @@
         <div class="cards">
           <form class="card" id="check">
             <h3>Is this flat free?</h3>
-            <label>Meter number<input name="meter" inputmode="numeric" autocomplete="off" required /></label>
+            <div data-home></div>
             <div class="pair">
               <label>First day<input name="start" type="date" required /></label>
               <label>Months<input name="months" type="number" min="1" max="24" value="12" required /></label>
@@ -60,7 +60,7 @@
 
           <form class="card" id="list">
             <h3>List a flat</h3>
-            <label>Meter number<input name="meter" inputmode="numeric" autocomplete="off" required /></label>
+            <div data-home></div>
             <div class="pair">
               <label>First day<input name="start" type="date" required /></label>
               <label>Months<input name="months" type="number" min="1" max="24" value="12" required /></label>
@@ -82,7 +82,7 @@
       <section class="how">
         <h2>What happens to the money</h2>
         <ol>
-          <li><b>At the viewing</b>, you read the number off the meter and type it in. A listing for a different meter is refused.</li>
+          <li><b>At the viewing</b>, you read the number off the meter and type it in. If rooms share a meter, you add the room number. If there is no meter, you use the spot on the map. A listing for a different home is refused.</li>
           <li><b>When you pay</b>, the contract holds your rent and marks the flat as taken for those days.</li>
           <li><b>At the door</b>, you confirm the keys on your phone, the landlord sees the money arrive, and the keys change hands.</li>
           <li><b>If the keys never come</b>, the rent can go back to you from three days after your first day.</li>
@@ -91,7 +91,7 @@
         <ul>
           <li>It does not prove that the person listing the flat owns it.</li>
           <li>It only sees rent paid here. Cash and bank transfers are invisible to it.</li>
-          <li>It needs a prepaid meter that serves one flat.</li>
+          <li>It cannot be as sure about a home without its own meter. The same room under another number is only a warning, so compare it with the rooms you are shown.</li>
           <li>Someone could block a flat by listing it and paying themselves.</li>
         </ul>
       </section>

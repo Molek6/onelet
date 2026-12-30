@@ -1,9 +1,11 @@
 // The three forms: check a flat, list one, and rent one.
 
-import { transactionLink } from '../src/client.js';
-import { flatId, fromDay, monthsFrom, randomMeter, today } from '../src/flat.js';
+import { CONTRACT_ERRORS, transactionLink } from '../src/client.js';
+import { fromDay, monthsFrom, randomMeter, today } from '../src/flat.js';
+import { describeLookalike, homeId, lookalikes, matchHome } from '../src/home.js';
 import { fromStroops, toStroops } from '../src/money.js';
 import { el, explain, link, longDate, whileBusy } from './dom.js';
+import { homeFields } from './home-fields.js';
 import { currentPerson, person } from './people.js';
 
 const $ = (id) => document.getElementById(id);
@@ -12,6 +14,14 @@ const KEY_GRACE_DAYS = 3;
 
 const good = (text) => el('p', { className: 'good' }, text);
 const bad = (text) => el('p', { className: 'bad' }, text);
+
+const similarNotice = (similar) =>
+  similar.length === 0
+    ? []
+    : [
+        el('p', { className: 'bad' }, 'Also taken on those days. Make sure none of these is the same home:'),
+        el('ul', {}, ...similar.map((name) => el('li', {}, name))),
+      ];
 
 /** Runs `work` when a form is sent, and shows what it returns or why it failed. */
 function onSubmit(form, busyLabel, work) {
@@ -37,10 +47,21 @@ export function startTools(client) {
     input.value = tomorrow;
   }
 
+  const homes = { check: homeFields(), list: homeFields() };
+  for (const [id, fields] of Object.entries(homes)) {
+    $(id).querySelector('[data-home]').replaceWith(fields.node);
+  }
   $('sample').addEventListener('click', () => {
     const meter = randomMeter();
-    for (const id of ['check', 'list']) $(id).elements.meter.value = meter;
+    for (const fields of Object.values(homes)) fields.useMeter(meter);
   });
+
+  /** Names the taken homes that could be this one under another room number or map code. */
+  async function takenLookalikes(home, period) {
+    const others = lookalikes(home);
+    const taken = await client.takenAmong(others.map(homeId), period);
+    return taken.map((index) => describeLookalike(home, others[index]));
+  }
 
   async function showPeople() {
     const lines = await Promise.all(
@@ -57,12 +78,14 @@ export function startTools(client) {
   }
   const refreshPeople = () => showPeople().catch(() => {}); // The balances are only a convenience.
 
-  onSubmit($('check'), 'Checking…', async ({ meter, start, months }) => {
-    const flat = flatId(meter);
+  onSubmit($('check'), 'Checking…', async ({ start, months }) => {
+    const home = homes.check.read();
+    const flat = homeId(home);
     const period = monthsFrom(start, months);
-    const [free, bookings] = await Promise.all([
+    const [free, bookings, similar] = await Promise.all([
       client.isFree(flat, period),
       client.getBookings(flat),
+      takenLookalikes(home, period),
     ]);
     const taken = bookings.map(({ period: p }) =>
       el('p', {}, `Paid for from ${longDate(p.start)} until ${longDate(p.end)}.`),
@@ -72,12 +95,13 @@ export function startTools(client) {
         ? good('Nobody has paid for this flat here on those days.')
         : bad('Do not pay. This flat is taken on those days.'),
       ...taken,
+      ...similarNotice(similar),
     ];
   });
 
-  onSubmit($('list'), 'Listing…', async ({ meter, start, months, rent }) => {
+  onSubmit($('list'), 'Listing…', async ({ start, months, rent }) => {
     const offer = {
-      flat: flatId(meter),
+      flat: homeId(homes.list.read()),
       period: monthsFrom(start, months),
       rent: toStroops(rent),
     };
@@ -118,7 +142,7 @@ export function startTools(client) {
     return [button, problem];
   }
 
-  function describe({ listing, landlord, tenant, period, rent, status }) {
+  function describe({ listing, flat, landlord, tenant, period, rent, status }) {
     const isMine = (role, address) => currentPerson(role)?.publicKey() === address;
     const facts = el('dl');
     for (const [name, value] of [
@@ -132,11 +156,25 @@ export function startTools(client) {
     const parts = [facts];
 
     if (status === 'Open') {
-      const meter = el('input', { inputMode: 'numeric', autocomplete: 'off' });
+      const fields = homeFields();
+      const notice = el('div', { className: 'notice', role: 'status' });
+      let compared; // The warning the tenant has already seen.
       parts.push(
-        el('label', {}, 'Meter number you read at the flat', meter),
+        el('p', {}, 'Fill this in from what you see at the viewing, not from what the agent tells you.'),
+        fields.node,
+        notice,
         ...action('Pay as tenant', 'Paying…', async () => {
-          const flat = flatId(meter.value);
+          const seen = fields.read();
+          homeId(seen); // Explains anything mistyped.
+          const home = matchHome(seen, flat);
+          if (!home) throw new Error(CONTRACT_ERRORS[4][1]);
+          const similar = await takenLookalikes(home, period);
+          const warning = similar.join();
+          if (similar.length > 0 && compared !== warning) {
+            compared = warning;
+            notice.replaceChildren(...similarNotice(similar));
+            throw new Error('Nothing has been paid. If none of these is this home, press Pay again.');
+          }
           const { hash } = await client.pay(await person('tenant'), listing, flat);
           return afterwards(listing, 'The rent is held and the flat is yours for those days.', hash);
         }),

@@ -27,7 +27,7 @@ export const CONTRACT_ERRORS = {
   1: ['ListingNotFound', 'There is no listing with that number.'],
   2: ['InvalidRent', 'The rent must be more than zero.'],
   3: ['InvalidPeriod', 'Start within the next 180 days, and rent for two years at most.'],
-  4: ['WrongFlat', 'The meter you read is not the one on this listing. Do not pay.'],
+  4: ['WrongFlat', 'What you entered is not the home on this listing. Do not pay.'],
   5: ['NotOpen', 'This listing is no longer open.'],
   6: ['DatesTaken', 'Someone has already paid for this flat on those days.'],
   7: ['NotHeld', 'No rent is being held for this listing.'],
@@ -140,6 +140,30 @@ export class OneLetClient {
 
   isFree(flat, period) {
     return this.#read('is_free', [xdr.ScVal.scvBytes(flat), periodToScVal(period)]);
+  }
+
+  /** Which of up to 200 flats are taken on any of the days in `period`, as their positions. */
+  async takenAmong(flats, period) {
+    const contract = Address.fromString(this.contractId).toScAddress();
+    const keys = flats.map((flat) =>
+      xdr.LedgerKey.contractData(
+        new xdr.LedgerKeyContractData({
+          contract,
+          key: xdr.ScVal.scvVec([xdr.ScVal.scvSymbol('Bookings'), xdr.ScVal.scvBytes(flat)]),
+          durability: xdr.ContractDataDurability.persistent,
+        }),
+      ),
+    );
+    const positions = new Map(keys.map((key, index) => [key.toXdr('base64'), index]));
+    const { entries } = await this.server.getLedgerEntries(...keys);
+    return entries
+      .filter(({ val }) =>
+        scValToNative(val.value.val).some(
+          ({ period: paid }) => paid.start < period.end && period.start < paid.end,
+        ),
+      )
+      .map(({ key }) => positions.get(key.toXdr('base64')))
+      .sort((a, b) => a - b);
   }
 
   /** An account's test XLM, in stroops. */
