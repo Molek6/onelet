@@ -1,7 +1,7 @@
 // The three forms: check a flat, list one, and rent one.
 
 import { CONTRACT_ERRORS, transactionLink } from '../src/client.js';
-import { fromDay, monthsFrom, randomMeter, today } from '../src/flat.js';
+import { fromDay, monthsFrom, today } from '../src/flat.js';
 import { describeLookalike, homeId, lookalikes, matchHome } from '../src/home.js';
 import { fromStroops, toStroops } from '../src/money.js';
 import { el, explain, link, longDate, whileBusy } from './dom.js';
@@ -11,6 +11,9 @@ import { currentPerson, person } from './people.js';
 const $ = (id) => document.getElementById(id);
 /** Matches `KEY_GRACE_DAYS` in contracts/onelet/src/lib.rs. */
 const KEY_GRACE_DAYS = 3;
+
+const TAKE_DOWN = 'Take the listing down';
+const CALL_OFF = 'Call it off and refund';
 
 const good = (text) => el('p', { className: 'good' }, text);
 const bad = (text) => el('p', { className: 'bad' }, text);
@@ -40,6 +43,14 @@ function onSubmit(form, busyLabel, work) {
   });
 }
 
+function openTab(id) {
+  for (const tab of document.querySelectorAll('[role=tab]')) {
+    const chosen = tab.getAttribute('aria-controls') === id;
+    tab.setAttribute('aria-selected', chosen);
+    $(tab.getAttribute('aria-controls')).hidden = !chosen;
+  }
+}
+
 export function startTools(client) {
   const tomorrow = fromDay(today() + 1);
   for (const input of document.querySelectorAll('input[type=date]')) {
@@ -51,10 +62,10 @@ export function startTools(client) {
   for (const [id, fields] of Object.entries(homes)) {
     $(id).querySelector('[data-home]').replaceWith(fields.node);
   }
-  $('sample').addEventListener('click', () => {
-    const meter = randomMeter();
-    for (const fields of Object.values(homes)) fields.useMeter(meter);
+  $('tab-check').parentElement.addEventListener('click', ({ target }) => {
+    if (target.role === 'tab') openTab(target.getAttribute('aria-controls'));
   });
+  openTab('check');
 
   /** Names the taken homes that could be this one under another room number or map code. */
   async function takenLookalikes(home, period) {
@@ -127,7 +138,8 @@ export function startTools(client) {
   }
 
   function action(label, busyLabel, work) {
-    const button = el('button', { type: 'button' }, label);
+    const main = label !== TAKE_DOWN && label !== CALL_OFF;
+    const button = el('button', { type: 'button', className: main ? 'go' : '' }, label);
     const problem = el('p', { className: 'bad' });
     button.addEventListener('click', () =>
       whileBusy(button, busyLabel, async () => {
@@ -197,7 +209,7 @@ export function startTools(client) {
       );
     }
     if ((status === 'Open' || status === 'Held') && isMine('landlord', landlord)) {
-      const label = status === 'Open' ? 'Take the listing down' : 'Call it off and refund';
+      const label = status === 'Open' ? TAKE_DOWN : CALL_OFF;
       parts.push(
         ...action(label, 'Working…', async () => {
           const { hash } = await client.cancel(await person('landlord'), listing);
@@ -211,6 +223,7 @@ export function startTools(client) {
   function openFromAddress() {
     const listing = location.hash.match(/^#listing=(\d+)$/)?.[1];
     if (!listing) return;
+    openTab('open');
     $('open').elements.listing.value = listing;
     $('open').requestSubmit();
     $('open').scrollIntoView({ block: 'center' });

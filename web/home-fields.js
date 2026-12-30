@@ -1,5 +1,6 @@
 // The questions that name a home: how its electricity is metered, and what to read there.
 
+import { randomMeter } from '../src/flat.js';
 import { MAX_ROOM } from '../src/home.js';
 import { placeAt } from '../src/place.js';
 import { el, whileBusy } from './dom.js';
@@ -19,17 +20,22 @@ export function homeFields() {
   const locate = el('button', { type: 'button', className: 'quiet' }, 'Use where I am standing');
   const problem = el('p', { className: 'bad' });
 
-  const meterRow = el('label', {}, 'Meter number', meter);
+  const sample = el('button', { type: 'button', className: 'quiet' }, 'No meter to hand? Use a made-up one');
+  sample.addEventListener('click', () => {
+    meter.value = randomMeter();
+  });
+
+  const meterRow = el('div', { className: 'with-help' }, el('label', {}, 'Meter number', meter), sample);
   const placeRow = el(
     'div',
-    { className: 'place' },
+    { className: 'with-help' },
     el('label', {}, 'Full map code (Plus Code) at the main entrance', place),
     locate,
     problem,
   );
   const roomRow = el(
     'div',
-    { className: 'place' },
+    { className: 'with-help' },
     el('label', {}, 'Room or flat number', room),
     el('p', { className: 'hint' }, 'No number on the door? Count the doors from the main entrance, left to right.'),
   );
@@ -68,11 +74,6 @@ export function homeFields() {
       roomRow,
     ),
     read: () => ({ kind: kind.value, meter: meter.value, place: place.value, room: room.value }),
-    useMeter(number) {
-      kind.value = 'own';
-      meter.value = number;
-      show();
-    },
   };
 }
 
