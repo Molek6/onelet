@@ -4,6 +4,8 @@
 
 ![Two tenants pay for one flat at the same moment. One payment is accepted and the other is refused.](docs/rent-it-twice.png)
 
+**[Try it in your browser](https://molek6.github.io/onelet/)** and press **Rent it twice**.
+
 It runs on the Stellar testnet with play money. The contract has not been audited.
 
 ## How to run
