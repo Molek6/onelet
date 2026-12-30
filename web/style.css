@@ -1,0 +1,378 @@
+@font-face {
+  font-family: 'Seven Segment';
+  src: url('dseg/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2') format('woff2');
+  font-display: swap;
+}
+
+:root {
+  --casing: #dbe3df;
+  --panel: #f3f6f4;
+  --ink: #14241f;
+  --soft: #4a5f58;
+  --line: #a9b9b3;
+  --deep: #17302b;
+  --lcd: #bccf9b;
+  --paid: #11603f;
+  --refused: #b3261a;
+  --radius: 10px;
+  color: var(--ink);
+  background: var(--casing);
+  font: 400 1.0625rem/1.5 'Archivo Variable', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--paid);
+  outline-offset: 3px;
+}
+
+.top,
+main,
+footer {
+  width: min(100% - 2.5rem, 70rem);
+  margin-inline: auto;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding-block: 1.25rem;
+}
+
+.name {
+  font-weight: 800;
+  font-size: 1.25rem;
+  text-decoration: none;
+}
+
+.net {
+  color: var(--soft);
+  font-size: 0.9375rem;
+  text-align: right;
+}
+
+.hero {
+  padding-block: clamp(1.5rem, 5vw, 3.5rem);
+}
+
+h1 {
+  font-size: clamp(2.75rem, 9vw, 6rem);
+  font-weight: 850;
+  font-stretch: 85%;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+.lead {
+  max-width: 36rem;
+  margin-top: 1.25rem;
+  font-size: 1.1875rem;
+}
+
+/* The demo: a meter with a tenant on each side. */
+.stage {
+  display: grid;
+  grid-template-columns: 1fr minmax(20rem, 1.25fr) 1fr;
+  gap: 1rem;
+  margin-top: 2.5rem;
+}
+
+.meter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background: var(--deep);
+  color: #eef4f0;
+}
+
+.meter-label {
+  color: #b5c8c0;
+  font-size: 0.9375rem;
+}
+
+.lcd {
+  padding: 1.1rem 0.75rem;
+  border-radius: 4px;
+  background: var(--lcd);
+  color: #1a2612;
+  font: 700 clamp(1.3rem, 5.4vw, 1.75rem) / 1 'Seven Segment', monospace;
+  text-align: center;
+}
+
+.meter-state {
+  min-height: 3em;
+}
+
+button {
+  padding: 0.7rem 1.1rem;
+  border: 2px solid var(--deep);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--deep);
+  color: #fff;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+button.primary {
+  margin-top: auto;
+  padding-block: 0.95rem;
+  border-color: var(--lcd);
+  background: var(--lcd);
+  color: #14241f;
+  font-size: 1.125rem;
+}
+
+button.primary:hover:not(:disabled) {
+  background: #d3e4b5;
+  color: #14241f;
+}
+
+.meter :focus-visible {
+  outline-color: #fff;
+}
+
+.tenant {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.5rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.tenant h3 {
+  font-size: 1.5rem;
+}
+
+.tenant .verdict {
+  margin-top: 0.75rem;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.tenant[data-result='paid'] {
+  border-color: var(--paid);
+}
+
+.tenant[data-result='paid'] .verdict {
+  color: var(--paid);
+}
+
+.tenant[data-result='refused'] {
+  border-color: var(--refused);
+}
+
+.tenant[data-result='refused'] .verdict {
+  color: var(--refused);
+}
+
+.log {
+  max-width: 44rem;
+  margin: 1.5rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.log li {
+  margin-block: 0.3rem;
+}
+
+.error {
+  margin-top: 0.75rem;
+  color: var(--refused);
+  font-weight: 600;
+}
+
+.tools,
+.how {
+  padding-block: clamp(2rem, 6vw, 4rem);
+  border-top: 1px solid var(--line);
+}
+
+h2 {
+  font-size: clamp(1.625rem, 4vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+}
+
+.people {
+  margin-top: 0.75rem;
+  color: var(--soft);
+}
+
+.sample {
+  margin-block: 0.25rem 1.5rem;
+  color: var(--soft);
+}
+
+button.quiet {
+  padding: 0;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+button.quiet:hover:not(:disabled) {
+  background: none;
+  color: var(--paid);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.card {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.25rem;
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.card h3 {
+  font-size: 1.25rem;
+}
+
+label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid #70857d;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 0.75rem;
+}
+
+.answer {
+  display: grid;
+  gap: 0.6rem;
+  overflow-wrap: anywhere;
+}
+
+.answer:empty {
+  display: none;
+}
+
+.answer .good {
+  color: var(--paid);
+  font-weight: 700;
+}
+
+.answer .bad {
+  color: var(--refused);
+  font-weight: 700;
+}
+
+.answer dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.2rem 1rem;
+  margin: 0;
+}
+
+.answer dt {
+  color: var(--soft);
+}
+
+.answer dd {
+  margin: 0;
+}
+
+.how ol,
+.how ul {
+  max-width: 44rem;
+  margin: 1rem 0 2.5rem;
+  padding-left: 1.25rem;
+}
+
+.how li {
+  margin-block: 0.5rem;
+}
+
+.how ul {
+  margin-bottom: 0;
+}
+
+footer {
+  padding-block: 1.5rem 3rem;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 60rem) {
+  .stage {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .meter {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 30rem) {
+  .tenant {
+    padding: 1rem;
+  }
+
+  .tenant .verdict {
+    font-size: 1.375rem;
+  }
+}

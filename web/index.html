@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OneLet: one flat, one rent</title>
+    <meta
+      name="description"
+      content="A flat that is already paid for cannot be rented again. Try to rent one twice on the Stellar testnet."
+    />
+    <link rel="icon" href="./icon.svg" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="name" href="#">OneLet</a>
+      <p class="net">Stellar testnet. Play money only.</p>
+    </header>
+
+    <main>
+      <section class="hero">
+        <h1>One flat. One&nbsp;rent.</h1>
+        <p class="lead">
+          Some agents take rent from several people for the same flat. OneLet names each flat by its
+          electricity meter, and refuses the second payment.
+        </p>
+
+        <div class="stage" id="stage" data-step="idle">
+          <article class="tenant" id="tenant-0"></article>
+          <div class="meter">
+            <p class="meter-label">Meter number</p>
+            <p class="lcd" id="demo-meter" aria-live="polite">-----------</p>
+            <p class="meter-state" id="demo-state">Nobody has paid for this flat</p>
+            <button class="primary" id="run" type="button">Rent it twice</button>
+          </div>
+          <article class="tenant" id="tenant-1"></article>
+        </div>
+        <p class="error" id="demo-error" role="alert"></p>
+        <ol class="log" id="log" aria-live="polite"></ol>
+      </section>
+
+      <section class="tools" id="tools">
+        <h2>Use it yourself</h2>
+        <p class="people" id="people"></p>
+        <p class="sample">
+          No meter to hand? <button class="quiet" id="sample" type="button">Fill in a made-up one</button>
+        </p>
+
+        <div class="cards">
+          <form class="card" id="check">
+            <h3>Is this flat free?</h3>
+            <label>Meter number<input name="meter" inputmode="numeric" autocomplete="off" required /></label>
+            <div class="pair">
+              <label>First day<input name="start" type="date" required /></label>
+              <label>Months<input name="months" type="number" min="1" max="24" value="12" required /></label>
+            </div>
+            <button type="submit">Check the flat</button>
+            <div class="answer" role="status"></div>
+          </form>
+
+          <form class="card" id="list">
+            <h3>List a flat</h3>
+            <label>Meter number<input name="meter" inputmode="numeric" autocomplete="off" required /></label>
+            <div class="pair">
+              <label>First day<input name="start" type="date" required /></label>
+              <label>Months<input name="months" type="number" min="1" max="24" value="12" required /></label>
+            </div>
+            <label>Rent for the whole stay, in test XLM<input name="rent" inputmode="decimal" value="750" required /></label>
+            <button type="submit">List as landlord</button>
+            <div class="answer" role="status"></div>
+          </form>
+
+          <form class="card" id="open">
+            <h3>Rent a listed flat</h3>
+            <label>Listing number<input name="listing" inputmode="numeric" pattern="[0-9]+" autocomplete="off" required /></label>
+            <button type="submit">Open the listing</button>
+            <div class="answer" role="status"></div>
+          </form>
+        </div>
+      </section>
+
+      <section class="how">
+        <h2>What happens to the money</h2>
+        <ol>
+          <li><b>At the viewing</b>, you read the number off the meter and type it in. A listing for a different meter is refused.</li>
+          <li><b>When you pay</b>, the contract holds your rent and marks the flat as taken for those days.</li>
+          <li><b>At the door</b>, you confirm the keys on your phone, the landlord sees the money arrive, and the keys change hands.</li>
+          <li><b>If the keys never come</b>, the rent can go back to you from three days after your first day.</li>
+        </ol>
+        <h2>What it cannot do</h2>
+        <ul>
+          <li>It does not prove that the person listing the flat owns it.</li>
+          <li>It only sees rent paid here. Cash and bank transfers are invisible to it.</li>
+          <li>It needs a prepaid meter that serves one flat.</li>
+          <li>Someone could block a flat by listing it and paying themselves.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <a id="contract-link" target="_blank" rel="noopener">See the contract on the testnet</a>
+    </footer>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
